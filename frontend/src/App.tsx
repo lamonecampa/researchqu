@@ -34,6 +34,8 @@ function App() {
   const [active, setActive] = useState("Reader");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [urlInput, setUrlInput] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchSort, setSearchSort] = useState<"default" | "recent">("default");
   const [currentUrl, setCurrentUrl] = useState("");
   const [embedHtml, setEmbedHtml] = useState("");
   const [loading, setLoading] = useState(false);
@@ -72,6 +74,15 @@ function App() {
     const haystack = [item.title, item.url, item.note, ...item.tags].join(" ").toLowerCase();
     return haystack.includes(filter.toLowerCase());
   }), [saved, filter]);
+
+  function searchThreads() {
+    const query = searchQuery.trim();
+    if (!query) return;
+    const target = new URL("https://www.threads.com/search");
+    target.searchParams.set("q", query);
+    target.searchParams.set("serp_type", searchSort);
+    window.open(target.toString(), "_blank", "noopener,noreferrer");
+  }
 
   async function openThread(raw = urlInput) {
     const normalized = normalizeThreadsUrl(raw);
@@ -135,7 +146,8 @@ function App() {
   }
 
   const nav = [
-    { label: "Reader", icon: Search },
+    { label: "Search Threads", icon: Search },
+    { label: "Reader", icon: BookOpen },
     { label: "Saved Threads", icon: Bookmark },
     { label: "Research Notes", icon: BookOpen },
     { label: "About & Limits", icon: HelpCircle }
@@ -171,6 +183,17 @@ function App() {
         </header>
 
         <div className="page-content">
+          {active === "Search Threads" && <section>
+            <div className="page-heading"><div><div className="eyebrow">PUBLIC THREADS DISCOVERY</div><h1>Search Threads posts</h1><p>Cari postingan berdasarkan kata kunci, lalu buka hasilnya di Threads.</p></div><span className="free-chip">Free · No API token</span></div>
+            <div className="panel search-panel">
+              <label htmlFor="search-query">Kata kunci atau frasa</label>
+              <div className="keyword-entry"><Search size={18}/><input id="search-query" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") searchThreads(); }} placeholder="Contoh: kebijakan pendidikan, perubahan iklim, AI..." /><button className="primary-button" onClick={searchThreads} disabled={!searchQuery.trim()}><Search size={15}/> Cari di Threads</button></div>
+              <div className="sort-options"><span>Urutan hasil</span><button className={searchSort === "default" ? "sort-active" : ""} onClick={() => setSearchSort("default")}>Relevan</button><button className={searchSort === "recent" ? "sort-active" : ""} onClick={() => setSearchSort("recent")}>Terbaru</button></div>
+              <p className="helper-text">Pencarian dijalankan di situs resmi Threads pada tab baru. Anda mungkin perlu masuk ke akun Threads untuk melihat hasil lengkap.</p>
+            </div>
+            <div className="panel search-explainer"><h2>Alur kerja pencarian</h2><ol><li>Masukkan kata kunci atau frasa yang ingin diteliti.</li><li>Klik <strong>Cari di Threads</strong> untuk membuka hasil pencarian resmi.</li><li>Pilih postingan yang relevan dan salin tautan postingannya.</li><li>Kembali ke menu Reader, tempel URL, lalu simpan catatan penelitian.</li></ol><div className="notice"><ShieldCheck size={17}/><div><strong>Tanpa scraping</strong><span>SRH tidak mengambil atau menyalin hasil pencarian secara otomatis. Konten tetap ditampilkan dan dikendalikan oleh Threads.</span></div></div></div>
+          </section>}
+
           {active === "Reader" && <>
             <section className="page-heading">
               <div><div className="eyebrow">PUBLIC THREADS POST READER</div><h1>Read a Threads post</h1><p>Tempel tautan utas publik untuk menampilkannya melalui embed resmi Meta.</p></div>
@@ -241,7 +264,7 @@ function App() {
             <div className="page-heading"><div><div className="eyebrow">TRANSPARENCY & DATA POLICY</div><h1>About & limitations</h1><p>SRH Threads Reader adalah alat pembaca dan pengelola referensi, bukan crawler.</p></div></div>
             <div className="panel limits-panel">
               <h2>Yang bisa dilakukan</h2><ul><li>Menampilkan postingan publik Threads melalui endpoint oEmbed resmi Meta.</li><li>Menerima tautan postingan panjang dan tautan pendek yang didukung.</li><li>Menyimpan URL, judul, tag, dan catatan pada local storage browser.</li><li>Membuka postingan asli di Threads.</li></ul>
-              <h2>Batasan yang disengaja</h2><ul><li>Tidak ada pencarian keyword menyeluruh di Threads.</li><li>Tidak mengimpor akun, meminta password, atau menyimpan access token.</li><li>Tidak mengambil seluruh postingan, komentar, likes, atau data profil secara massal.</li><li>Post privat, dihapus, dibatasi, atau tidak didukung Meta mungkin gagal ditampilkan.</li><li>Daftar referensi tersimpan hanya tersedia pada browser dan perangkat yang sama; belum tersinkron antar pengguna.</li></ul>
+              <h2>Batasan yang disengaja</h2><ul><li>Pencarian kata kunci membuka situs Threads; hasilnya belum diimpor otomatis ke SRH.</li><li>Tidak mengimpor akun, meminta password, atau menyimpan access token.</li><li>Tidak mengambil seluruh postingan, komentar, likes, atau data profil secara massal.</li><li>Post privat, dihapus, dibatasi, atau tidak didukung Meta mungkin gagal ditampilkan.</li><li>Daftar referensi tersimpan hanya tersedia pada browser dan perangkat yang sama; belum tersinkron antar pengguna.</li></ul>
               <div className="notice"><ShieldCheck size={17}/><div><strong>Privacy by design</strong><span>SRH tidak meminta kredensial Threads. Saat membuka embed, browser menghubungi layanan Meta dan memuat konten sesuai kebijakan privasi Meta.</span></div></div>
             </div>
           </section>}
