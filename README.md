@@ -4,6 +4,7 @@ A lightweight reader for public Threads posts. Paste a public Threads post URL, 
 
 ## Current product scope
 
+- Search Threads posts by keyword by opening the official Threads search page (relevance or recent ordering).
 - Read eligible public Threads posts by URL.
 - Support Threads post permalinks and short `/t/{id}` links on `threads.com` and legacy `threads.net`.
 - Render the post using Meta's official Threads oEmbed response and embed script.
@@ -13,7 +14,8 @@ A lightweight reader for public Threads posts. Paste a public Threads post URL, 
 
 ## Explicit limitations
 
-- This is not a Threads keyword-search engine or crawler.
+- Keyword search is a handoff to the official Threads website; results are not automatically imported into SRH.
+- This is not a Threads crawler or bulk data collector.
 - It does not import or connect a Threads account.
 - It does not request or store Threads passwords, OAuth tokens, or API secrets.
 - It does not bulk-download posts, replies, likes, profile data, or media.
@@ -24,6 +26,7 @@ A lightweight reader for public Threads posts. Paste a public Threads post URL, 
 ## Architecture
 
 - `frontend/`: React, TypeScript, Vite, Tailwind CSS, responsive PWA scaffold.
+- Threads web search: keyword-search handoff; Threads may require the user to sign in.
 - Meta Threads oEmbed: public-post rendering; no user account connection.
 - Browser local storage: saved URLs, labels, tags, and notes.
 - `backend/` and `supabase/`: retained as legacy research-platform scaffolding, not required by the current Threads Reader flow and not part of the Vercel frontend deployment.
