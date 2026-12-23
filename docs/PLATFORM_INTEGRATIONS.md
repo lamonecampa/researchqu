@@ -4,6 +4,16 @@
 
 The current SRH release is a public Threads post reader, not a social-media account importer or collection crawler.
 
+## Official Threads keyword-search handoff
+
+1. User enters a keyword or phrase in the Search Threads page.
+2. SRH opens `https://www.threads.com/search?q={encoded-query}&serp_type=default|recent` in a new tab.
+3. Search results are displayed and controlled by Threads. The user may need to sign in.
+4. SRH does not scrape, parse, or import search results. The user copies a selected post URL into Reader to view and save it.
+5. This flow does not require an SRH API token or Meta app credentials.
+
+This is a navigation handoff, not an API integration and not a guarantee of exhaustive search coverage.
+
 ## Official embed flow
 
 1. User pastes a Threads post URL.
@@ -24,7 +34,7 @@ The current SRH release is a public Threads post reader, not a social-media acco
 
 ## Limitations and compliance
 
-- No keyword search across Threads.
+- Keyword search is a handoff to Threads web search; results are not imported automatically into SRH.
 - No automated crawling, scraping, bulk export, or collection of replies/likes/profile datasets.
 - Private, removed, restricted, or ineligible posts may fail to embed.
 - Meta controls availability and may change endpoint behavior or terms.
@@ -33,4 +43,4 @@ The current SRH release is a public Threads post reader, not a social-media acco
 
 ## Future extension
 
-If a future research requirement needs keyword search or authorized collection, treat it as a separate project scope. Reassess official Threads API permissions, app review, quotas, retention rules, and costs before implementing it. Do not silently turn the Reader into a crawler.
+If a future research requirement needs automatic keyword-search results or authorized collection, treat it as a separate project scope. Reassess official Threads API permissions, app review, quotas, retention rules, and costs before implementing it. Do not silently turn the Reader into a crawler.
