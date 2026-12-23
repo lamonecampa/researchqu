@@ -1,21 +1,36 @@
-# Platform integrations
+# Threads Reader integration
 
-## Adapter contract
+## Product model
 
-Each provider implements search, normalization, connection validation and rate-limit reporting behind a shared interface. Provider capabilities must be declared explicitly; the shared interface must not imply that every provider supports the same query modes.
+The current SRH release is a public Threads post reader, not a social-media account importer or collection crawler.
 
-## Threads
+## Official embed flow
 
-Use Meta's official Threads API and approved permissions. Keyword search is available only where the application has the required access and scopes. Verify current endpoint versions, review requirements, pagination and retention terms before enabling production collection.
+1. User pastes a Threads post URL.
+2. Frontend validates that the URL host is `threads.com`, `www.threads.com`, `threads.net`, or `www.threads.net`.
+3. Frontend accepts public post permalink formats:
+   - `/@{username}/post/{post-id}`
+   - `/t/{post-id}`
+4. Frontend calls the tokenless public oEmbed endpoint:
+   - `https://graph.threads.com/v1.0/oembed?url={encoded-post-url}`
+5. The returned embed HTML is rendered and the official Threads embed script is loaded.
+6. User can open the original post or save its URL, label, tags, and notes locally.
 
-## Instagram
+## Authentication and credentials
 
-Use official Instagram APIs only for capabilities granted to the app and eligible account types. Hashtag discovery and account/media insights are not equivalent to unrestricted public keyword search. Document each endpoint's supported account type, permissions and limitations.
+- No Threads login, OAuth flow, access token, app secret, or password is requested by SRH.
+- No credential is stored in the browser or repository.
+- The embed endpoint only renders eligible public content. It is not a general-purpose search endpoint.
 
-## X
+## Limitations and compliance
 
-Use X API v2 endpoints permitted by the project's subscription. Recent Search and full-archive search have different access requirements, coverage, pricing and limits. Implement per-endpoint rate limiting and a configurable cost ceiling.
+- No keyword search across Threads.
+- No automated crawling, scraping, bulk export, or collection of replies/likes/profile datasets.
+- Private, removed, restricted, or ineligible posts may fail to embed.
+- Meta controls availability and may change endpoint behavior or terms.
+- The saved library uses browser local storage and is not synchronized across devices or organizations.
+- Do not attempt to bypass login requirements, privacy settings, rate limits, or platform controls.
 
-## Production gate
+## Future extension
 
-Live collection stays disabled until credentials, scopes, app review, quota behavior, pricing, and provider data-use/retention terms have been checked. No scraping, login automation, or access-control circumvention is supported.
+If a future research requirement needs keyword search or authorized collection, treat it as a separate project scope. Reassess official Threads API permissions, app review, quotas, retention rules, and costs before implementing it. Do not silently turn the Reader into a crawler.
